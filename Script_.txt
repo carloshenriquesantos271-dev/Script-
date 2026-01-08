@@ -1,0 +1,606 @@
+-- Script Luau com Aimbot, ESP e FOV Circle
+-- Para testes em servidor privado
+-- Feito por Carlos
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local Camera = workspace.CurrentCamera
+local LocalPlayer = Players.LocalPlayer
+
+-- Sistema de Chaves de Acesso
+local ValidKeys = {
+    ["carlosxit"] = true,
+    ["carlosxit123"] = true,
+    ["carlosxitVIP"] = true,
+    ["carlosxitPRO"] = true
+}
+
+-- Lista de usuários autorizados (por username)
+local AuthorizedUsers = {
+    ["Carlos"] = true,
+    -- Adicione mais usernames aqui
+}
+
+-- Verificar se o usuário está autorizado
+local function IsAuthorized()
+    -- Verificar se é um usuário da lista
+    if AuthorizedUsers[LocalPlayer.Name] then
+        return true
+    end
+    return false
+end
+
+-- GUI de Login/Verificação de Chave
+local function CreateKeySystem()
+    local KeyGui = Instance.new("ScreenGui")
+    KeyGui.Name = "KeySystemGUI"
+    KeyGui.ResetOnSpawn = false
+    KeyGui.Parent = game.CoreGui
+    
+    local KeyFrame = Instance.new("Frame")
+    KeyFrame.Size = UDim2.new(0, 400, 0, 300)
+    KeyFrame.Position = UDim2.new(0.5, -200, 0.5, -150)
+    KeyFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+    KeyFrame.BorderSizePixel = 0
+    KeyFrame.Parent = KeyGui
+    
+    local frameCorner = Instance.new("UICorner")
+    frameCorner.CornerRadius = UDim.new(0, 15)
+    frameCorner.Parent = KeyFrame
+    
+    -- Título
+    local KeyTitle = Instance.new("TextLabel")
+    KeyTitle.Size = UDim2.new(1, 0, 0, 60)
+    KeyTitle.BackgroundColor3 = Color3.fromRGB(0, 170, 255)
+    KeyTitle.Text = "🔐 VERIFICAÇÃO DE ACESSO"
+    KeyTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
+    KeyTitle.TextSize = 22
+    KeyTitle.Font = Enum.Font.GothamBold
+    KeyTitle.Parent = KeyFrame
+    
+    local titleCorner = Instance.new("UICorner")
+    titleCorner.CornerRadius = UDim.new(0, 15)
+    titleCorner.Parent = KeyTitle
+    
+    -- Subtítulo
+    local SubText = Instance.new("TextLabel")
+    SubText.Size = UDim2.new(1, -40, 0, 40)
+    SubText.Position = UDim2.new(0, 20, 0, 70)
+    SubText.BackgroundTransparency = 1
+    SubText.Text = "Criado por Carlos"
+    SubText.TextColor3 = Color3.fromRGB(0, 255, 100)
+    SubText.TextSize = 16
+    SubText.Font = Enum.Font.GothamBold
+    SubText.TextXAlignment = Enum.TextXAlignment.Left
+    SubText.Parent = KeyFrame
+    
+    -- Instrução
+    local Instruction = Instance.new("TextLabel")
+    Instruction.Size = UDim2.new(1, -40, 0, 30)
+    Instruction.Position = UDim2.new(0, 20, 0, 110)
+    Instruction.BackgroundTransparency = 1
+    Instruction.Text = "Digite a chave de acesso:"
+    Instruction.TextColor3 = Color3.fromRGB(200, 200, 200)
+    Instruction.TextSize = 14
+    Instruction.Font = Enum.Font.Gotham
+    Instruction.TextXAlignment = Enum.TextXAlignment.Left
+    Instruction.Parent = KeyFrame
+    
+    -- Campo de texto para chave
+    local KeyInput = Instance.new("TextBox")
+    KeyInput.Size = UDim2.new(1, -40, 0, 45)
+    KeyInput.Position = UDim2.new(0, 20, 0, 145)
+    KeyInput.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+    KeyInput.PlaceholderText = "Insira sua chave aqui..."
+    KeyInput.Text = ""
+    KeyInput.TextColor3 = Color3.fromRGB(255, 255, 255)
+    KeyInput.TextSize = 16
+    KeyInput.Font = Enum.Font.Gotham
+    KeyInput.ClearTextOnFocus = false
+    KeyInput.Parent = KeyFrame
+    
+    local inputCorner = Instance.new("UICorner")
+    inputCorner.CornerRadius = UDim.new(0, 8)
+    inputCorner.Parent = KeyInput
+    
+    -- Botão de verificar
+    local VerifyButton = Instance.new("TextButton")
+    VerifyButton.Size = UDim2.new(1, -40, 0, 45)
+    VerifyButton.Position = UDim2.new(0, 20, 0, 210)
+    VerifyButton.BackgroundColor3 = Color3.fromRGB(0, 170, 0)
+    VerifyButton.Text = "✓ VERIFICAR CHAVE"
+    VerifyButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+    VerifyButton.TextSize = 18
+    VerifyButton.Font = Enum.Font.GothamBold
+    VerifyButton.Parent = KeyFrame
+    
+    local buttonCorner = Instance.new("UICorner")
+    buttonCorner.CornerRadius = UDim.new(0, 8)
+    buttonCorner.Parent = VerifyButton
+    
+    -- Mensagem de status
+    local StatusLabel = Instance.new("TextLabel")
+    StatusLabel.Size = UDim2.new(1, -40, 0, 25)
+    StatusLabel.Position = UDim2.new(0, 20, 0, 265)
+    StatusLabel.BackgroundTransparency = 1
+    StatusLabel.Text = ""
+    StatusLabel.TextColor3 = Color3.fromRGB(255, 100, 100)
+    StatusLabel.TextSize = 12
+    StatusLabel.Font = Enum.Font.Gotham
+    StatusLabel.Parent = KeyFrame
+    
+    -- Função de verificação
+    local function VerifyKey()
+        local enteredKey = KeyInput.Text
+        
+        if ValidKeys[enteredKey] then
+            StatusLabel.Text = "✓ Chave válida! Carregando..."
+            StatusLabel.TextColor3 = Color3.fromRGB(0, 255, 100)
+            wait(1)
+            KeyGui:Destroy()
+            return true
+        else
+            StatusLabel.Text = "✗ Chave inválida! Tente novamente."
+            StatusLabel.TextColor3 = Color3.fromRGB(255, 100, 100)
+            KeyInput.Text = ""
+            return false
+        end
+    end
+    
+    VerifyButton.MouseButton1Click:Connect(VerifyKey)
+    
+    KeyInput.FocusLost:Connect(function(enterPressed)
+        if enterPressed then
+            VerifyKey()
+        end
+    end)
+    
+    -- Aguardar verificação
+    repeat wait(0.1) until KeyGui.Parent == nil or not KeyGui
+    
+    return true
+end
+
+-- Verificar autorização antes de carregar o script
+if not IsAuthorized() then
+    local success = CreateKeySystem()
+    if not success then
+        return -- Encerra o script se a chave for inválida
+    end
+end
+
+-- Configurações
+local Config = {
+    AimbotEnabled = false,
+    ESPEnabled = false,
+    FOVCircleEnabled = true,
+    FOVSize = 150,
+    AimbotSmoothing = 0.2,
+    TargetPart = "Head",
+    TeamCheck = false,
+    VisibilityCheck = true,
+    MaxDistance = 500
+}
+
+-- Variáveis
+local FOVCircle
+local ESPObjects = {}
+local CurrentTarget = nil
+
+-- Função para criar círculo FOV
+local function CreateFOVCircle()
+    local circle = Drawing.new("Circle")
+    circle.Thickness = 2
+    circle.NumSides = 50
+    circle.Radius = Config.FOVSize
+    circle.Filled = false
+    circle.Color = Color3.fromRGB(255, 255, 255)
+    circle.Transparency = 0.5
+    circle.Visible = Config.FOVCircleEnabled
+    circle.Position = Vector2.new(Camera.ViewportSize.X / 2, Camera.ViewportSize.Y / 2)
+    return circle
+end
+
+-- Função para verificar visibilidade
+local function IsVisible(target)
+    if not Config.VisibilityCheck then return true end
+    
+    local origin = Camera.CFrame.Position
+    local direction = (target.Position - origin).Unit * (target.Position - origin).Magnitude
+    local ray = Ray.new(origin, direction)
+    local hit, position = workspace:FindPartOnRayWithIgnoreList(ray, {LocalPlayer.Character})
+    
+    return hit and hit:IsDescendantOf(target.Parent)
+end
+
+-- Função para verificar se está no FOV
+local function IsInFOV(position)
+    local screenPos, onScreen = Camera:WorldToViewportPoint(position)
+    if not onScreen then return false end
+    
+    local center = Vector2.new(Camera.ViewportSize.X / 2, Camera.ViewportSize.Y / 2)
+    local mousePos = Vector2.new(screenPos.X, screenPos.Y)
+    local distance = (center - mousePos).Magnitude
+    
+    return distance <= Config.FOVSize
+end
+
+-- Função para obter o alvo mais próximo
+local function GetClosestTarget()
+    local closestPlayer = nil
+    local shortestDistance = math.huge
+    
+    for _, player in pairs(Players:GetPlayers()) do
+        if player ~= LocalPlayer then
+            local character = player.Character
+            if character and character:FindFirstChild(Config.TargetPart) then
+                local targetPart = character[Config.TargetPart]
+                local distance = (LocalPlayer.Character.HumanoidRootPart.Position - targetPart.Position).Magnitude
+                
+                -- Verificações
+                if Config.TeamCheck and player.Team == LocalPlayer.Team then continue end
+                if distance > Config.MaxDistance then continue end
+                if not IsInFOV(targetPart.Position) then continue end
+                if not IsVisible(targetPart) then continue end
+                
+                if distance < shortestDistance then
+                    shortestDistance = distance
+                    closestPlayer = player
+                end
+            end
+        end
+    end
+    
+    return closestPlayer
+end
+
+-- Função de Aimbot
+local function Aimbot()
+    if not Config.AimbotEnabled then return end
+    
+    local target = GetClosestTarget()
+    if target and target.Character and target.Character:FindFirstChild(Config.TargetPart) then
+        local targetPart = target.Character[Config.TargetPart]
+        local targetPos = targetPart.Position
+        local cameraPos = Camera.CFrame.Position
+        
+        -- Suavização
+        local targetCFrame = CFrame.new(cameraPos, targetPos)
+        Camera.CFrame = Camera.CFrame:Lerp(targetCFrame, Config.AimbotSmoothing)
+        CurrentTarget = target
+    else
+        CurrentTarget = nil
+    end
+end
+
+-- Função para criar ESP
+local function CreateESP(player)
+    local esp = {
+        Box = Drawing.new("Square"),
+        Name = Drawing.new("Text"),
+        Distance = Drawing.new("Text"),
+        HealthBar = Drawing.new("Square"),
+        HealthBarBG = Drawing.new("Square")
+    }
+    
+    -- Configurar Box
+    esp.Box.Thickness = 2
+    esp.Box.Filled = false
+    esp.Box.Color = Color3.fromRGB(255, 0, 0)
+    esp.Box.Transparency = 1
+    
+    -- Configurar Nome
+    esp.Name.Size = 14
+    esp.Name.Center = true
+    esp.Name.Outline = true
+    esp.Name.Color = Color3.fromRGB(255, 255, 255)
+    
+    -- Configurar Distância
+    esp.Distance.Size = 12
+    esp.Distance.Center = true
+    esp.Distance.Outline = true
+    esp.Distance.Color = Color3.fromRGB(255, 255, 255)
+    
+    -- Barra de vida fundo
+    esp.HealthBarBG.Filled = true
+    esp.HealthBarBG.Color = Color3.fromRGB(0, 0, 0)
+    esp.HealthBarBG.Transparency = 0.5
+    
+    -- Barra de vida
+    esp.HealthBar.Filled = true
+    esp.HealthBar.Color = Color3.fromRGB(0, 255, 0)
+    esp.HealthBar.Transparency = 1
+    
+    ESPObjects[player] = esp
+end
+
+-- Função para atualizar ESP
+local function UpdateESP(player, esp)
+    local character = player.Character
+    if not character or not character:FindFirstChild("HumanoidRootPart") or not character:FindFirstChild("Humanoid") then
+        esp.Box.Visible = false
+        esp.Name.Visible = false
+        esp.Distance.Visible = false
+        esp.HealthBar.Visible = false
+        esp.HealthBarBG.Visible = false
+        return
+    end
+    
+    local rootPart = character.HumanoidRootPart
+    local humanoid = character.Humanoid
+    local vector, onScreen = Camera:WorldToViewportPoint(rootPart.Position)
+    
+    if onScreen and Config.ESPEnabled then
+        local headPos = Camera:WorldToViewportPoint(character.Head.Position + Vector3.new(0, 0.5, 0))
+        local legPos = Camera:WorldToViewportPoint(rootPart.Position - Vector3.new(0, 3, 0))
+        local height = math.abs(headPos.Y - legPos.Y)
+        local width = height / 2
+        
+        -- Atualizar Box
+        esp.Box.Size = Vector2.new(width, height)
+        esp.Box.Position = Vector2.new(vector.X - width / 2, vector.Y - height / 2)
+        esp.Box.Visible = true
+        
+        -- Atualizar Nome
+        esp.Name.Text = player.Name
+        esp.Name.Position = Vector2.new(vector.X, vector.Y - height / 2 - 15)
+        esp.Name.Visible = true
+        
+        -- Atualizar Distância
+        local distance = math.floor((LocalPlayer.Character.HumanoidRootPart.Position - rootPart.Position).Magnitude)
+        esp.Distance.Text = distance .. "m"
+        esp.Distance.Position = Vector2.new(vector.X, vector.Y + height / 2 + 5)
+        esp.Distance.Visible = true
+        
+        -- Atualizar Barra de Vida
+        local healthPercent = humanoid.Health / humanoid.MaxHealth
+        esp.HealthBarBG.Size = Vector2.new(3, height)
+        esp.HealthBarBG.Position = Vector2.new(esp.Box.Position.X - 6, esp.Box.Position.Y)
+        esp.HealthBarBG.Visible = true
+        
+        esp.HealthBar.Size = Vector2.new(3, height * healthPercent)
+        esp.HealthBar.Position = Vector2.new(esp.Box.Position.X - 6, esp.Box.Position.Y + (height * (1 - healthPercent)))
+        esp.HealthBar.Color = Color3.fromRGB(255 * (1 - healthPercent), 255 * healthPercent, 0)
+        esp.HealthBar.Visible = true
+    else
+        esp.Box.Visible = false
+        esp.Name.Visible = false
+        esp.Distance.Visible = false
+        esp.HealthBar.Visible = false
+        esp.HealthBarBG.Visible = false
+    end
+end
+
+-- Função para remover ESP
+local function RemoveESP(player)
+    if ESPObjects[player] then
+        for _, obj in pairs(ESPObjects[player]) do
+            obj:Remove()
+        end
+        ESPObjects[player] = nil
+    end
+end
+
+-- Criar FOV Circle
+FOVCircle = CreateFOVCircle()
+
+-- Criar ESP para jogadores existentes
+for _, player in pairs(Players:GetPlayers()) do
+    if player ~= LocalPlayer then
+        CreateESP(player)
+    end
+end
+
+-- Eventos de jogadores
+Players.PlayerAdded:Connect(function(player)
+    CreateESP(player)
+end)
+
+Players.PlayerRemoving:Connect(function(player)
+    RemoveESP(player)
+end)
+
+-- Loop principal
+RunService.RenderStepped:Connect(function()
+    -- Atualizar posição do círculo FOV
+    FOVCircle.Position = Vector2.new(Camera.ViewportSize.X / 2, Camera.ViewportSize.Y / 2)
+    FOVCircle.Radius = Config.FOVSize
+    FOVCircle.Visible = Config.FOVCircleEnabled
+    
+    -- Executar aimbot
+    Aimbot()
+    
+    -- Atualizar ESP
+    for player, esp in pairs(ESPObjects) do
+        if player.Parent then
+            UpdateESP(player, esp)
+        else
+            RemoveESP(player)
+        end
+    end
+end)
+
+-- GUI Responsiva para Mobile/Desktop
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "AimbotESPGUI"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.Parent = game.CoreGui
+
+-- Frame principal
+local MainFrame = Instance.new("Frame")
+MainFrame.Size = UDim2.new(0, 220, 0, 320) -- Tamanho reduzido
+MainFrame.Position = UDim2.new(1, -230, 0, 10) -- Fixo no canto superior direito
+MainFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+MainFrame.BorderSizePixel = 0
+MainFrame.Active = false
+MainFrame.Draggable = false
+MainFrame.Parent = ScreenGui
+
+local UICorner = Instance.new("UICorner")
+UICorner.CornerRadius = UDim.new(0, 10)
+UICorner.Parent = MainFrame
+
+-- Título
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, 0, 0, 35) -- Título menor
+Title.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+Title.BorderSizePixel = 0
+Title.Text = "Aimbot & ESP"
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.TextSize = 16
+Title.Font = Enum.Font.GothamBold
+Title.Parent = MainFrame
+
+local TitleCorner = Instance.new("UICorner")
+TitleCorner.CornerRadius = UDim.new(0, 10)
+TitleCorner.Parent = Title
+
+-- Função para criar botão toggle
+local function CreateToggle(name, yPos, callback)
+    local button = Instance.new("TextButton")
+    button.Size = UDim2.new(0.9, 0, 0, 40)
+    button.Position = UDim2.new(0.05, 0, 0, yPos)
+    button.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+    button.Text = name .. ": OFF"
+    button.TextColor3 = Color3.fromRGB(255, 255, 255)
+    button.TextSize = 16
+    button.Font = Enum.Font.Gotham
+    button.Parent = MainFrame
+    
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, 8)
+    corner.Parent = button
+    
+    local isOn = false
+    button.MouseButton1Click:Connect(function()
+        isOn = not isOn
+        button.Text = name .. ": " .. (isOn and "ON" or "OFF")
+        button.BackgroundColor3 = isOn and Color3.fromRGB(0, 170, 0) or Color3.fromRGB(50, 50, 50)
+        callback(isOn)
+    end)
+    
+    return button
+end
+
+-- Função para criar slider
+local function CreateSlider(name, yPos, minVal, maxVal, defaultVal, callback)
+    local label = Instance.new("TextLabel")
+    label.Size = UDim2.new(0.9, 0, 0, 25)
+    label.Position = UDim2.new(0.05, 0, 0, yPos)
+    label.BackgroundTransparency = 1
+    label.Text = name .. ": " .. defaultVal
+    label.TextColor3 = Color3.fromRGB(255, 255, 255)
+    label.TextSize = 14
+    label.Font = Enum.Font.Gotham
+    label.TextXAlignment = Enum.TextXAlignment.Left
+    label.Parent = MainFrame
+    
+    local sliderBG = Instance.new("Frame")
+    sliderBG.Size = UDim2.new(0.9, 0, 0, 8)
+    sliderBG.Position = UDim2.new(0.05, 0, 0, yPos + 30)
+    sliderBG.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+    sliderBG.BorderSizePixel = 0
+    sliderBG.Parent = MainFrame
+    
+    local sliderCorner = Instance.new("UICorner")
+    sliderCorner.CornerRadius = UDim.new(1, 0)
+    sliderCorner.Parent = sliderBG
+    
+    local sliderFill = Instance.new("Frame")
+    sliderFill.Size = UDim2.new((defaultVal - minVal) / (maxVal - minVal), 0, 1, 0)
+    sliderFill.BackgroundColor3 = Color3.fromRGB(0, 170, 255)
+    sliderFill.BorderSizePixel = 0
+    sliderFill.Parent = sliderBG
+    
+    local fillCorner = Instance.new("UICorner")
+    fillCorner.CornerRadius = UDim.new(1, 0)
+    fillCorner.Parent = sliderFill
+    
+    local dragging = false
+    
+    sliderBG.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = true
+        end
+    end)
+    
+    sliderBG.InputEnded:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = false
+        end
+    end)
+    
+    UserInputService.InputChanged:Connect(function(input)
+        if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+            local pos = math.clamp((input.Position.X - sliderBG.AbsolutePosition.X) / sliderBG.AbsoluteSize.X, 0, 1)
+            local value = math.floor(minVal + (maxVal - minVal) * pos)
+            sliderFill.Size = UDim2.new(pos, 0, 1, 0)
+            label.Text = name .. ": " .. value
+            callback(value)
+        end
+    end)
+end
+
+-- Criar controles
+CreateToggle("Aimbot", 60, function(enabled)
+    Config.AimbotEnabled = enabled
+end)
+
+CreateToggle("ESP", 110, function(enabled)
+    Config.ESPEnabled = enabled
+end)
+
+CreateToggle("FOV Circle", 160, function(enabled)
+    Config.FOVCircleEnabled = enabled
+end)
+
+CreateSlider("FOV Size", 210, 50, 500, 150, function(value)
+    Config.FOVSize = value
+end)
+
+CreateSlider("Smoothing", 260, 1, 100, 20, function(value)
+    Config.AimbotSmoothing = value / 100
+end)
+
+-- Botão de minimizar/fechar
+local CloseButton = Instance.new("TextButton")
+CloseButton.Size = UDim2.new(0, 30, 0, 30)
+CloseButton.Position = UDim2.new(1, -35, 0, 5)
+CloseButton.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+CloseButton.Text = "X"
+CloseButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+CloseButton.TextSize = 18
+CloseButton.Font = Enum.Font.GothamBold
+CloseButton.Parent = MainFrame
+
+local closeCorner = Instance.new("UICorner")
+closeCorner.CornerRadius = UDim.new(1, 0)
+closeCorner.Parent = CloseButton
+
+-- Botão para abrir menu (quando minimizado)
+local OpenButton = Instance.new("TextButton")
+OpenButton.Size = UDim2.new(0, 50, 0, 50)
+OpenButton.Position = UDim2.new(0, 10, 0, 10)
+OpenButton.BackgroundColor3 = Color3.fromRGB(0, 170, 255)
+OpenButton.Text = "☰"
+OpenButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+OpenButton.TextSize = 24
+OpenButton.Font = Enum.Font.GothamBold
+OpenButton.Visible = false
+OpenButton.Parent = ScreenGui
+
+local openCorner = Instance.new("UICorner")
+openCorner.CornerRadius = UDim.new(0, 10)
+openCorner.Parent = OpenButton
+
+-- Função para toggle do menu
+local function ToggleMenu()
+    MainFrame.Visible = not MainFrame.Visible
+    OpenButton.Visible = not MainFrame.Visible
+end
+
+CloseButton.MouseButton1Click:Connect(ToggleMenu)
+OpenButton.MouseButton1Click:Connect(ToggleMenu)
+
+-- Ata
